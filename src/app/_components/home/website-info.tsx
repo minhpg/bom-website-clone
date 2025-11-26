@@ -14,7 +14,7 @@ export function WebsiteInfo() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
           {/* Left Section - Exploring new website */}
-          <div className="bg-[#001f43] p-6 text-white h-full">
+          <div className="bg-[#001f43] p-6 lg:p-12 text-white h-fit">
             <h2 className="mb-6 text-xl lg:text-2xl font-medium">
               Exploring our new website
             </h2>

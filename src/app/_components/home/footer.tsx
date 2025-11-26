@@ -77,9 +77,9 @@ export function Footer() {
     <footer className="border-t border-neutral-200">
       {/* Main Footer Content */}
       <div className="max-w-7xl mx-auto px-4 md:px-8 py-12">
-        <div className="grid grid-cols-7 lg:grid-cols-12 gap-x-12 md:gap-x-16 lg:gap-x-24 gap-y-12">
+        <div className="grid grid-cols-7 lg:grid-cols-12 gap-x-12 md:gap-x-16 lg:gap-x-20 gap-y-12">
           {/* Left Column - Acknowledgment */}
-          <div className="space-y-6 col-span-7 lg:col-span-5 border-b border-neutral-200 pb-12">
+          <div className="space-y-6 col-span-7 lg:col-span-5 border-b lg:border-b-0 border-neutral-200 pb-12">
             <p className="text-base lg:text-lg leading-relaxed text-neutral-700">
               We acknowledge the traditional custodians of Australia, and their
               continuing connection to land, sea, and community. We respect
@@ -100,7 +100,7 @@ export function Footer() {
               <Link
                 key={link.label}
                 href={link.href}
-                className="block text-base lg:text-lg font-normal underline-offset-6 text-black underline hover:text-blue-600 transition-all"
+                className="block text-base lg:text-lg font-normal underline-offset-6 text-black underline hover:text-blue-600 transition-all text-wrap whitespace-break-spaces"
               >
                 {link.label}
               </Link>
@@ -113,7 +113,7 @@ export function Footer() {
                 <Link
                   key={social.name}
                   href={social.href}
-                  className="size-10 flex-shrink-0 flex items-center justify-center hover:bg-black hover:text-white border border-neutral-100 rounded-full bg-neutral-100 transition-all"
+                  className="size-10 shrink-0 flex items-center justify-center hover:bg-black hover:text-white border border-neutral-100 rounded-full bg-neutral-100 transition-all"
                   aria-label={social.name}
                   target="_blank"
                   rel="noopener noreferrer"

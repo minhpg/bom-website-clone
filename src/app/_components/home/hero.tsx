@@ -275,7 +275,7 @@ export function Hero() {
 
         <div className="mt-6">
           <button className="inline-flex items-center gap-3 text-blue-600 transition hover:text-blue-700 text-left">
-            <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-blue-600 text-2xl text-white">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 text-2xl text-white">
               <Plus className="h-6 w-6" />
             </div>
             <span className="font-semibold text-lg">

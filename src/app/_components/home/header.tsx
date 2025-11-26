@@ -12,6 +12,7 @@ import {
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useSearchModal } from "~/app/_context/search-modal-context";
 import { cn } from "~/utils/cn";
 import {
   MegaMenuDropdown,
@@ -36,6 +37,7 @@ const MENU_ITEMS = [
 type MenuItemValue = (typeof MENU_ITEMS)[number]["value"];
 
 export default function Header() {
+  const { searchOpen, setSearchOpen } = useSearchModal();
   const [activeDropdown, setActiveDropdown] = useState<MenuItemValue | null>(
     null
   );
@@ -356,6 +358,7 @@ export default function Header() {
             type="button"
             className="text-neutral-700  rounded-full h-8 w-8 flex items-center justify-center hover:bg-neutral-100 transition-all"
             aria-label="Search"
+            onClick={() => setSearchOpen(true)}
           >
             <Search className="h-6 w-6" />
           </button>
@@ -513,22 +516,13 @@ function MobileMenu({
       {isOpen && (
         <>
           {/* Backdrop */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+          <div
             className="fixed inset-0 top-16 bg-black/50 z-50 xl:hidden"
             onClick={onClose}
           />
 
           {/* Menu Panel */}
-          <motion.div
-            initial={{ y: "-100%" }}
-            animate={{ y: 0 }}
-            exit={{ y: "-100%" }}
-            transition={{ duration: 0.2, ease: "easeInOut" }}
-            className="fixed top-16 left-0 right-0 bottom-0 bg-white z-50 overflow-y-auto border-t border-neutral-200 xl:hidden"
-          >
+          <div className="fixed top-16 left-0 right-0 bottom-0 bg-white z-50 overflow-y-auto border-t border-neutral-200 xl:hidden">
             <div className="relative min-h-[calc(100vh-65px)] flex flex-col">
               {/* Menu Content */}
               <div className="flex flex-col flex-1">
@@ -586,7 +580,7 @@ function MobileMenu({
                 </Link>
               </div>
             </div>
-          </motion.div>
+          </div>
         </>
       )}
     </AnimatePresence>

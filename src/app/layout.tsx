@@ -6,6 +6,7 @@ import { Inter } from "next/font/google";
 import { TRPCReactProvider } from "~/trpc/react";
 import { Footer } from "./_components/home/footer";
 import Header from "./_components/home/header";
+import { SearchModalProvider } from "./_context/search-modal-context";
 
 export const metadata: Metadata = {
   title: "The Bureau of Meteorology",
@@ -26,11 +27,13 @@ export default function RootLayout({
     <html className={`${inter.variable}`} lang="en">
       <body>
         <TRPCReactProvider>
-          <main>
-            <Header />
-            {children}
-            <Footer />
-          </main>
+          <SearchModalProvider>
+            <main>
+              <Header />
+              {children}
+              <Footer />
+            </main>
+          </SearchModalProvider>
         </TRPCReactProvider>
       </body>
     </html>
