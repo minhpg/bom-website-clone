@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useSearchModal } from "~/app/_context/search-modal-context";
 import { cn } from "~/utils/cn";
@@ -19,25 +20,32 @@ import {
   type MenuContentSection,
 } from "./mega-menu-dropdown";
 
+export enum MenuItemValues {
+  WEATHER_AND_CLIMATE = "weather-and-climate",
+  GOVERNMENT_AND_INDUSTRY = "government-and-industry",
+  RESOURCES = "resources",
+}
+
 const MENU_ITEMS = [
   {
-    value: "weather" as const,
     title: "Weather and climate",
+    value: MenuItemValues.WEATHER_AND_CLIMATE,
   },
   {
     title: "Government and industry",
-    value: "government-and-industry" as const,
+    value: MenuItemValues.GOVERNMENT_AND_INDUSTRY,
   },
   {
     title: "Resources",
-    value: "resources" as const,
+    value: MenuItemValues.RESOURCES,
   },
-];
+] as const;
 
 type MenuItemValue = (typeof MENU_ITEMS)[number]["value"];
 
 export default function Header() {
-  const { searchOpen, setSearchOpen } = useSearchModal();
+  const { setSearchOpen } = useSearchModal();
+  const pathname = usePathname();
   const [activeDropdown, setActiveDropdown] = useState<MenuItemValue | null>(
     null
   );
@@ -59,6 +67,7 @@ export default function Header() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setActiveDropdown(null);
+        setMobileMenuOpen(false);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -68,15 +77,20 @@ export default function Header() {
       });
   }, []);
 
+  useEffect(() => {
+    setActiveDropdown(null);
+    setMobileMenuOpen(false);
+  }, [pathname]);
+
   const MENU_CONTENT: {
     [key: string]: MenuContentSection;
   } = {
-    weather: {
+    [MenuItemValues.WEATHER_AND_CLIMATE]: {
       section1: {
         title: (
           <span className="text-2xl font-normal">
             <Link
-              href="/weather"
+              href="/weather-and-climate"
               className="text-2xl font-normal text-blue-600 hover:text-black transition-colors group underline"
             >
               {" "}
@@ -147,7 +161,7 @@ export default function Header() {
         ],
       },
     },
-    "government-and-industry": {
+    [MenuItemValues.GOVERNMENT_AND_INDUSTRY]: {
       section1: {
         title: (
           <span className="text-2xl font-normal">
@@ -231,7 +245,7 @@ export default function Header() {
         ],
       },
     },
-    resources: {
+    [MenuItemValues.RESOURCES]: {
       section1: {
         title: (
           <span className="text-2xl font-normal">
@@ -537,7 +551,7 @@ function MobileMenu({
                       onToggle={() => toggleSection(section.value)}
                     >
                       {/* Special button for weather section */}
-                      {section.value === "weather" && (
+                      {section.value === "weather-and-climate" && (
                         <div className="p-2">
                           <button
                             type="button"

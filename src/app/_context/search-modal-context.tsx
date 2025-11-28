@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext } from "react";
+import { useQueryParam } from "use-query-params";
 import { SearchModal } from "../_components/home/search-modal";
 
 export interface ISearchModalContext {
@@ -17,7 +18,10 @@ export function SearchModalProvider({
 }: {
   children: React.ReactNode;
 }) {
-  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useQueryParam("search", {
+    encode: (value: boolean) => (value ? "true" : undefined),
+    decode: (value) => value === "true",
+  });
 
   return (
     <SearchModalContext.Provider value={{ searchOpen, setSearchOpen }}>

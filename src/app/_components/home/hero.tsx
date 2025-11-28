@@ -20,10 +20,44 @@ import { cn } from "~/utils/cn";
 interface CityWeather {
   name: string;
   temp: number;
+  minTemp: number;
+  maxTemp: number;
   feelsLike: number;
   icon: "sun" | "cloud" | "rain";
   hasWarning?: boolean;
 }
+
+// Helper function to generate random weather data
+const generateCityWeather = (
+  name: string,
+  tempRange: [number, number],
+  icons: ("sun" | "cloud" | "rain")[],
+  hasWarning?: boolean
+): CityWeather => {
+  const minTemp = tempRange[0] + Math.random() * 5;
+  const maxTemp = tempRange[1] - Math.random() * 5;
+  const temp = minTemp + Math.random() * (maxTemp - minTemp);
+
+  // Feels like can be warmer or cooler than actual temp
+  const feelsLikeVariation = (Math.random() - 0.5) * 6;
+  const feelsLike = temp + feelsLikeVariation;
+
+  // Random icon from the provided options
+  const icon = icons[Math.floor(Math.random() * icons.length)] as
+    | "sun"
+    | "cloud"
+    | "rain";
+
+  return {
+    name,
+    temp: Math.round(temp * 10) / 10,
+    minTemp: Math.round(minTemp * 10) / 10,
+    maxTemp: Math.round(maxTemp * 10) / 10,
+    feelsLike: Math.round(feelsLike * 10) / 10,
+    icon,
+    hasWarning,
+  };
+};
 
 export function Hero() {
   const [currentWarningsOpen, setCurrentWarningsOpen] = useState(false);
@@ -43,46 +77,20 @@ export function Hero() {
     });
   }, [today]);
 
-  const cities: CityWeather[] = [
-    {
-      name: "Sydney",
-      temp: 24.3,
-      feelsLike: 22.7,
-      icon: "sun",
-      hasWarning: true,
-    },
-    {
-      name: "Melbourne",
-      temp: 15.8,
-      feelsLike: 12.7,
-      icon: "rain",
-      hasWarning: true,
-    },
-    {
-      name: "Brisbane",
-      temp: 25.1,
-      feelsLike: 26.7,
-      icon: "sun",
-      hasWarning: true,
-    },
-    { name: "Perth", temp: 16.7, feelsLike: 14.7, icon: "sun" },
-    { name: "Adelaide", temp: 16.0, feelsLike: 13.4, icon: "rain" },
-    {
-      name: "Hobart",
-      temp: 13.0,
-      feelsLike: 8.0,
-      icon: "rain",
-      hasWarning: true,
-    },
-    {
-      name: "Canberra",
-      temp: 17.0,
-      feelsLike: 12.5,
-      icon: "sun",
-      hasWarning: true,
-    },
-    { name: "Darwin", temp: 28.6, feelsLike: 32.6, icon: "sun" },
-  ];
+  // Generate randomized weather data on component mount
+  const cities: CityWeather[] = useMemo(
+    () => [
+      generateCityWeather("Sydney", [15, 30], ["sun", "cloud", "rain"], true),
+      generateCityWeather("Melbourne", [10, 25], ["cloud", "rain"], true),
+      generateCityWeather("Brisbane", [18, 32], ["sun", "cloud"], true),
+      generateCityWeather("Perth", [12, 28], ["sun", "cloud"]),
+      generateCityWeather("Adelaide", [10, 25], ["sun", "cloud", "rain"]),
+      generateCityWeather("Hobart", [8, 20], ["cloud", "rain"], true),
+      generateCityWeather("Canberra", [5, 25], ["sun", "cloud"], true),
+      generateCityWeather("Darwin", [25, 35], ["sun", "cloud"]),
+    ],
+    [selectedDate]
+  );
 
   const warnings = [
     { state: "New South Wales", count: 5 },
@@ -95,7 +103,7 @@ export function Hero() {
     { state: "Northern Territory", count: 3 },
   ];
 
-  const getWeatherIcon = (icon: string) => {
+  const getWeatherIcon = (icon: "sun" | "cloud" | "rain") => {
     switch (icon) {
       case "sun":
         return <Sun className="h-8 w-8 text-yellow-400" />;
@@ -110,8 +118,11 @@ export function Hero() {
     <div className="relative overflow-hidden">
       {/* Background Image - constrained to 350px */}
       <div
-        className="absolute left-0 right-0 top-0 h-[350px] bg-cover bg-center bg-no-repeat overflow-clip"
-        style={{ backgroundImage: "url(/homepage-hero-image.webp)" }}
+        className="absolute left-0 right-0 top-0 min-h-[350px] bg-cover bg-center bg-no-repeat overflow-clip"
+        style={{
+          backgroundImage:
+            "url(/isobars-dark-02.svg), url(/homepage-hero-image.webp) ",
+        }}
       />
 
       {/* Hero Content */}
@@ -127,10 +138,13 @@ export function Hero() {
               <LocateFixed className="h-5 w-5" />
               Use my current location
             </button>
-            <button className="inline-flex items-center gap-2 border-2 border-white bg-transparent px-6 py-3 font-semibold text-white transition hover:bg-white hover:text-blue-700 cursor-pointer text-sm w-full lg:w-auto justify-center lg:justify-start">
+            <Link
+              href="/?search=true"
+              className="inline-flex items-center gap-2 border-2 border-white bg-transparent px-6 py-3 font-semibold text-white transition hover:bg-white hover:text-blue-700 cursor-pointer text-sm w-full lg:w-auto justify-center lg:justify-start"
+            >
               <Search className="h-5 w-5" />
               Search for a location
-            </button>
+            </Link>
           </div>
         </div>
 
@@ -218,24 +232,54 @@ export function Hero() {
                       <div className="mb-8 flex items-start justify-between">
                         <h3 className="font-medium text-neutral-900 flex items-center gap-2 text-lg">
                           {city.name}
-                          {city.hasWarning && (
-                            <AlertTriangle className="h-5 w-5 shrink-0 text-black fill-yellow-300" />
-                          )}
+                          {city.hasWarning &&
+                            dayjs().isSame(selectedDate, "day") && (
+                              <AlertTriangle className="h-5 w-5 shrink-0 text-black fill-yellow-300" />
+                            )}
                         </h3>
                       </div>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <div className="text-5xl font-normal text-black">
-                            {city.temp}°
+                      {dayjs().isSame(selectedDate, "day") ? (
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <div className="text-5xl font-normal text-black">
+                              {city.temp}°
+                            </div>
+                            <div>{getWeatherIcon(city.icon)}</div>
                           </div>
-                          <div>{getWeatherIcon(city.icon)}</div>
-                        </div>
 
-                        <div className="mt-4 text-lg text-black">
-                          Feels like{" "}
-                          <span className="font-bold">{city.feelsLike}°</span>
+                          <div className="mt-4 text-lg text-black">
+                            Feels like{" "}
+                            <span className="font-semibold">
+                              {city.feelsLike}°
+                            </span>
+                          </div>
                         </div>
-                      </div>
+                      ) : (
+                        <div>
+                          <div className="grid grid-cols-2 gap-8">
+                            <div>
+                              <div className="text-3xl font-normal text-black">
+                                {Math.round(city.minTemp)}°
+                              </div>
+                              <div className="text-base text-neutral-500">
+                                Min
+                              </div>
+                            </div>
+                            <div>
+                              <div className="text-3xl font-semibold text-black">
+                                {Math.round(city.maxTemp)}°
+                              </div>
+                              <div className="text-base text-neutral-500">
+                                Max
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="mt-6">
+                            {getWeatherIcon(city.icon)}
+                          </div>
+                        </div>
+                      )}
                     </Link>
                   ))}
                 </div>

@@ -115,7 +115,7 @@ export function FeaturedNews() {
                 <img
                   src={featuredItem.image}
                   alt={featuredItem.title}
-                  className="h-full w-full object-cover transition group-hover:scale-105"
+                  className="h-full w-full object-cover"
                 />
                 {featuredItem.isVideo && (
                   <div className="absolute left-0 bottom-0 flex h-10 w-10 items-center justify-center bg-black transition">
